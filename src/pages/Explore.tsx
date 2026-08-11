@@ -42,28 +42,44 @@ export function Explore() {
   }, [venues, selectedArea, filter, query]);
 
   return (
-    <div className="page page--flush">
-      <div className="explore-header">
-        <div className="row-between">
+    <div className="og-app page--flush">
+      <div className="og-app__header">
+        <div className="og-app__title-row">
           <div>
-            <p className="eyebrow">Discover</p>
-            <h1 className="display h2">
-              Happy Hours in {selectedArea ?? 'the GTA'}
+            <p className="og-app__eyebrow">Discover</p>
+            <h1 className="og-app__title">
+              Happy hours in {selectedArea ?? 'the GTA'}
             </h1>
           </div>
           <button
             type="button"
-            className="area-pill"
-            onClick={() => navigate('/')}
+            className="og-app__area"
+            onClick={() => navigate('/#areas')}
             aria-label="Change area"
           >
-            <span>{selectedArea ?? 'Area'}</span> ▾
+            {selectedArea ?? 'Area'}
           </button>
         </div>
 
-        <div className="search-row">
-          <div className="search-box">
-            <Search size={18} />
+        <button
+          type="button"
+          className="plan-entry"
+          onClick={() => navigate('/plan')}
+        >
+          <div>
+            <p className="plan-entry__title">Plan my night ✨</p>
+            <p className="plan-entry__sub">
+              Tell us what you&apos;re in the mood for. We&apos;ll build the route.
+            </p>
+          </div>
+          <span className="plan-entry__arrow" aria-hidden>
+            →
+          </span>
+        </button>
+
+        <div className="og-app__tools">
+          <div className="og-app__search">
+            <Search size={18} strokeWidth={1.75} />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -71,7 +87,7 @@ export function Explore() {
               aria-label="Search"
             />
           </div>
-          <div className="toggle-pair" role="group" aria-label="View mode">
+          <div className="og-app__toggle" role="group" aria-label="View mode">
             <button
               type="button"
               className={viewMode === 'list' ? 'active' : ''}
@@ -91,12 +107,12 @@ export function Explore() {
           </div>
         </div>
 
-        <div className="filter-chips">
+        <div className="og-app__chips">
           {FILTERS.map((f) => (
             <button
               key={f}
               type="button"
-              className={`chip${filter === f ? ' active' : ''}`}
+              className={`og-app__chip${filter === f ? ' active' : ''}`}
               onClick={() => setFilter(f)}
             >
               {f}
@@ -106,40 +122,40 @@ export function Explore() {
       </div>
 
       {(viewMode === 'map' || viewMode === 'list') && (
-        <MapView
-          venues={filtered}
-          selectedId={selectedPin}
-          onSelect={(id) => {
-            setSelectedPin(id);
-            if (viewMode === 'map') navigate(`/venue/${id}`);
-          }}
-        />
+        <div className="og-app__map">
+          <MapView
+            venues={filtered}
+            selectedId={selectedPin}
+            onSelect={(id) => {
+              setSelectedPin(id);
+              if (viewMode === 'map') navigate(`/venue/${id}`);
+            }}
+          />
+        </div>
       )}
 
-      <div className="venue-list">
-        <p className="muted" style={{ fontWeight: 700, fontSize: '0.85rem' }}>
+      <div className="og-app__list">
+        <p className="og-app__count">
           {filtered.length} spot{filtered.length === 1 ? '' : 's'}
         </p>
         {filtered.length === 0 ? (
-          <div className="empty card card--soft" style={{ padding: 28 }}>
-            <p style={{ fontSize: '2rem' }}>🗺️</p>
-            <p className="display h3" style={{ marginTop: 8 }}>
-              No happy hours here yet
-            </p>
-            <p className="muted" style={{ marginTop: 6 }}>
-              Be the first to add one in this area.
-            </p>
+          <div className="og-app__empty">
+            <h2>No happy hours here yet</h2>
+            <p>Be the first to add one in this area.</p>
             <button
               type="button"
-              className="btn btn-primary"
-              style={{ marginTop: 16 }}
+              className="og-access__primary"
               onClick={() => navigate('/add')}
             >
               Add Happy Hour
             </button>
           </div>
         ) : (
-          filtered.map((v) => <VenueCard key={v.id} venue={v} />)
+          <div className="og-app__grid">
+            {filtered.map((v) => (
+              <VenueCard key={v.id} venue={v} />
+            ))}
+          </div>
         )}
       </div>
     </div>

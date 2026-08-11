@@ -1,54 +1,71 @@
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 
 const items = [
   { to: '/explore', label: 'Explore' },
+  { to: '/plan', label: 'Plan' },
   { to: '/map', label: 'Map' },
   { to: '/quests', label: 'Quests' },
   { to: '/profile', label: 'Profile' },
 ];
 
 export function SiteHeader() {
-  const { points, selectedArea } = useApp();
+  const { points, selectedArea, accessExpiresAt, hasActiveAccess } = useApp();
   const [open, setOpen] = useState(false);
 
+  const accessLabel = useMemo(() => {
+    if (!hasActiveAccess || !accessExpiresAt) return null;
+    const ms = Date.parse(accessExpiresAt) - Date.now();
+    if (ms <= 0) return null;
+    const hours = Math.max(1, Math.ceil(ms / (60 * 60 * 1000)));
+    return `${hours}h left`;
+  }, [accessExpiresAt, hasActiveAccess]);
+
   return (
-    <header className="site-header">
-      <div className="site-header__inner">
-        <Link to={selectedArea ? '/explore' : '/'} className="site-logo" onClick={() => setOpen(false)}>
-          <span className="site-logo__mark" aria-hidden>
-            🍸
-          </span>
-          <span className="site-logo__text">
-            <strong>Happy Hour</strong>
-            <span>GTA deals, by the community</span>
-          </span>
+    <header className="og-app-header">
+      <div className="og-app-header__inner">
+        <Link
+          to="/"
+          className="og-app-header__brand"
+          onClick={() => setOpen(false)}
+        >
+          Outgoing
         </Link>
 
-        <nav className="site-nav" aria-label="Main">
+        <nav className="og-app-header__nav" aria-label="Main">
           {items.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) => `site-nav__link${isActive ? ' active' : ''}`}
+              className={({ isActive }) =>
+                `og-app-header__link${isActive ? ' active' : ''}`
+              }
             >
               {label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="site-header__actions">
-          <Link to="/earn" className="badge badge-points site-points">
+        <div className="og-app-header__actions">
+          {accessLabel && (
+            <span className="og-app-header__pass">{accessLabel}</span>
+          )}
+          <Link to="/earn" className="og-app-header__pts">
             {points} pts
           </Link>
-          <Link to="/add" className="btn btn-sm btn-primary site-cta">
+          <Link to="/add" className="og-app-header__cta">
             Add a spot
           </Link>
+          {selectedArea && (
+            <Link to="/#areas" className="og-app-header__area">
+              {selectedArea}
+            </Link>
+          )}
           <button
             type="button"
-            className="icon-btn site-menu-btn"
+            className="og-app-header__menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -59,23 +76,52 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="site-nav-mobile" aria-label="Mobile">
+        <nav className="og-app-header__drawer" aria-label="More">
+          <Link
+            to="/earn"
+            className="og-app-header__drawer-link"
+            onClick={() => setOpen(false)}
+          >
+            Earn points
+          </Link>
+          <Link
+            to="/rewards"
+            className="og-app-header__drawer-link"
+            onClick={() => setOpen(false)}
+          >
+            Rewards
+          </Link>
+          <Link
+            to="/add"
+            className="og-app-header__drawer-link"
+            onClick={() => setOpen(false)}
+          >
+            Add a spot
+          </Link>
+          {selectedArea && (
+            <Link
+              to="/#areas"
+              className="og-app-header__drawer-link"
+              onClick={() => setOpen(false)}
+            >
+              Change area · {selectedArea}
+            </Link>
+          )}
+          <div className="og-app-header__drawer-divider" />
           {items.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) => `site-nav-mobile__link${isActive ? ' active' : ''}`}
+              className={({ isActive }) =>
+                `og-app-header__drawer-link og-app-header__drawer-link--desk${
+                  isActive ? ' active' : ''
+                }`
+              }
               onClick={() => setOpen(false)}
             >
               {label}
             </NavLink>
           ))}
-          <Link to="/add" className="site-nav-mobile__link" onClick={() => setOpen(false)}>
-            Add a spot
-          </Link>
-          <Link to="/earn" className="site-nav-mobile__link" onClick={() => setOpen(false)}>
-            Earn points ({points})
-          </Link>
         </nav>
       )}
     </header>

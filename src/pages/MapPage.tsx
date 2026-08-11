@@ -15,47 +15,53 @@ export function MapPage() {
   const selected = list.find((v) => v.id === selectedId) ?? list[0];
 
   return (
-    <div className="page page--flush">
-      <div className="explore-header">
-        <div className="row-between">
+    <div className="og-app page--flush">
+      <div className="og-app__header">
+        <div className="og-app__title-row">
           <div>
-            <p className="eyebrow">Map</p>
-            <h1 className="display h2">Nearby happy hours</h1>
+            <p className="og-app__eyebrow">Map</p>
+            <h1 className="og-app__title">Nearby happy hours</h1>
           </div>
-          <button type="button" className="area-pill" onClick={() => navigate('/')}>
-            <span>{selectedArea ?? 'Area'}</span> ▾
+          <button
+            type="button"
+            className="og-app__area"
+            onClick={() => navigate('/#areas')}
+          >
+            {selectedArea ?? 'Area'}
           </button>
         </div>
       </div>
 
-      <MapView
-        venues={list}
-        selectedId={selected?.id}
-        onSelect={setSelectedId}
-        tall
-      />
+      <div className="og-app__map">
+        <MapView
+          venues={list}
+          selectedId={selected?.id}
+          onSelect={setSelectedId}
+          tall
+        />
+      </div>
 
       {selected && (
-        <div className="venue-list" style={{ marginTop: 16 }}>
+        <div className="og-app__list">
           <button
             type="button"
             className="card card--soft"
-            style={{ padding: 14, textAlign: 'left', width: '100%' }}
+            style={{ padding: 20, textAlign: 'left', width: '100%' }}
             onClick={() => navigate(`/venue/${selected.id}`)}
           >
             <div className="row-between">
               <h3 className="display h3">{selected.name}</h3>
-              <span className="muted" style={{ fontWeight: 700 }}>
+              <span className="muted" style={{ fontWeight: 500 }}>
                 {selected.distance}
               </span>
             </div>
-            <p className="deal-line" style={{ marginTop: 4 }}>
+            <p className="deal-line" style={{ marginTop: 8 }}>
               {selected.category} · {selected.happyHourStart}–{selected.happyHourEnd}
             </p>
             <p className="deal-line">
               {selected.drinkDeals[0]} · {selected.foodDeals[0]}
             </p>
-            <div className="venue-card__meta">
+            <div className="venue-card__meta" style={{ marginTop: 10 }}>
               <ValidationBadge status={selected.status} />
             </div>
           </button>

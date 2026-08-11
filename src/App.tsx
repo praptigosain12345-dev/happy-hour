@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BottomNav } from './components/BottomNav';
 import { SiteHeader } from './components/SiteHeader';
 import { useApp } from './context/AppContext';
 import { AddHappyHour } from './pages/AddHappyHour';
@@ -7,6 +8,7 @@ import { Explore } from './pages/Explore';
 import { MapPage } from './pages/MapPage';
 import { Onboarding } from './pages/Onboarding';
 import { Paywall } from './pages/Paywall';
+import { Planner } from './pages/Planner';
 import { Profile } from './pages/Profile';
 import { Quests } from './pages/Quests';
 import { Rewards } from './pages/Rewards';
@@ -22,14 +24,18 @@ const HEADER_ROUTES = [
   '/rewards',
   '/add',
   '/venue',
+  '/plan',
 ];
 
-function RequireArea({ children }: { children: React.ReactNode }) {
-  const { selectedArea, hasGtaAccess } = useApp();
-  if (!selectedArea) return <Navigate to="/" replace />;
-  if (selectedArea === 'Whole GTA' && !hasGtaAccess) {
-    return <Navigate to="/paywall" replace />;
+const BOTTOM_NAV_ROUTES = ['/explore', '/plan', '/map', '/quests', '/profile'];
+
+function RequireAccess({ children }: { children: React.ReactNode }) {
+  const { selectedArea, hasActiveAccess } = useApp();
+  if (!hasActiveAccess) {
+    const q = selectedArea ? `?area=${encodeURIComponent(selectedArea)}` : '';
+    return <Navigate to={`/access${q}`} replace />;
   }
+  if (!selectedArea) return <Navigate to="/" replace />;
   return children;
 }
 
@@ -38,97 +44,112 @@ export default function App() {
   const showHeader = HEADER_ROUTES.some(
     (r) => location.pathname === r || location.pathname.startsWith(`${r}/`)
   );
+  const showBottomNav = BOTTOM_NAV_ROUTES.some((r) => location.pathname === r);
 
   return (
-    <div className="site">
+    <div
+      className={`site${showHeader ? ' site--app' : ''}${
+        showBottomNav ? ' site--tabs' : ''
+      }`}
+    >
       {showHeader && <SiteHeader />}
       <main className="site-main">
         <Routes>
           <Route path="/" element={<Onboarding />} />
-          <Route path="/paywall" element={<Paywall />} />
+          <Route path="/access" element={<Paywall />} />
+          <Route path="/paywall" element={<Navigate to="/access" replace />} />
           <Route
             path="/explore"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <Explore />
-              </RequireArea>
+              </RequireAccess>
+            }
+          />
+          <Route
+            path="/plan"
+            element={
+              <RequireAccess>
+                <Planner />
+              </RequireAccess>
             }
           />
           <Route
             path="/map"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <MapPage />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/quests"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <Quests />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/profile"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <Profile />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/earn"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <EarnPoints />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/rewards"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <Rewards />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/add"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <AddHappyHour />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/venue/:id"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <VenueDetail />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/venue/:id/validate"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <Validate />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route
             path="/venue/:id/edit"
             element={
-              <RequireArea>
+              <RequireAccess>
                 <AddHappyHour />
-              </RequireArea>
+              </RequireAccess>
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      {showBottomNav && <BottomNav />}
     </div>
   );
 }

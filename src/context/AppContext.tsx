@@ -12,14 +12,18 @@ import type {
   AppState,
   Contribution,
   GTAArea,
+  PlannerItinerary,
   Quest,
   Review,
+  SavedNight,
   Venue,
 } from '../types';
 
 interface AppContextValue extends AppState {
   setArea: (area: GTAArea) => void;
   unlockGtaAccess: () => void;
+  unlockAccess: (hours?: number) => void;
+  hasActiveAccess: boolean;
   setViewMode: (mode: 'list' | 'map') => void;
   addPoints: (amount: number, label: string, type: string) => void;
   validateVenue: (venueId: string, accurate: boolean) => void;
@@ -29,13 +33,17 @@ interface AppContextValue extends AppState {
   updateQuestProgress: (questId: string, increment?: number) => void;
   markHelpful: (venueId: string, reviewId: string) => void;
   resetOnboarding: () => void;
+  saveNight: (itinerary: PlannerItinerary) => void;
+  removeSavedNight: (id: string) => void;
+  markVisited: (venueId: string) => void;
 }
 
-const STORAGE_KEY = 'happy-hour-state-v1';
+const STORAGE_KEY = 'happy-hour-state-v2';
 
 const defaultState: AppState = {
   selectedArea: null,
   hasGtaAccess: false,
+  accessExpiresAt: null,
   points: 12,
   quests: INITIAL_QUESTS,
   contributions: [
@@ -50,7 +58,18 @@ const defaultState: AppState = {
   venues: INITIAL_VENUES,
   validatedVenueIds: [],
   viewMode: 'list',
+  savedNights: [],
+  visitedVenueIds: [],
 };
+
+function isAccessActive(expiresAt: string | null, hasGtaAccess: boolean): boolean {
+  if (expiresAt) {
+    const t = Date.parse(expiresAt);
+    if (!Number.isNaN(t) && t > Date.now()) return true;
+  }
+  // Legacy flag from earlier MVP sessions
+  return hasGtaAccess;
+}
 
 function loadState(): AppState {
   try {
@@ -62,6 +81,8 @@ function loadState(): AppState {
       ...parsed,
       venues: parsed.venues?.length ? parsed.venues : INITIAL_VENUES,
       quests: parsed.quests?.length ? parsed.quests : INITIAL_QUESTS,
+      savedNights: parsed.savedNights ?? [],
+      visitedVenueIds: parsed.visitedVenueIds ?? [],
     };
   } catch {
     return defaultState;
@@ -85,13 +106,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const unlockGtaAccess = useCallback(() => {
+  const unlockAccess = useCallback((hours = 24) => {
+    const expires = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
     setState((s) => ({
       ...s,
       hasGtaAccess: true,
-      selectedArea: 'Whole GTA',
+      accessExpiresAt: expires,
     }));
   }, []);
+
+  const unlockGtaAccess = useCallback(() => {
+    const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    setState((s) => ({
+      ...s,
+      hasGtaAccess: true,
+      accessExpiresAt: expires,
+      selectedArea: s.selectedArea ?? 'Whole GTA',
+    }));
+  }, []);
+
+  const hasActiveAccess = isAccessActive(state.accessExpiresAt, state.hasGtaAccess);
 
   const setViewMode = useCallback((mode: 'list' | 'map') => {
     setState((s) => ({ ...s, viewMode: mode }));
@@ -326,14 +360,50 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ...s,
       selectedArea: null,
       hasGtaAccess: false,
+      accessExpiresAt: null,
     }));
+  }, []);
+
+  const saveNight = useCallback((itinerary: PlannerItinerary) => {
+    const night: SavedNight = {
+      id: itinerary.id,
+      title: itinerary.title,
+      areaLabel: itinerary.areaLabel,
+      startLabel: itinerary.startLabel,
+      endLabel: itinerary.endLabel,
+      stopCount: itinerary.stops.length,
+      estimatedSpend: itinerary.estimatedSpend,
+      savedAt: new Date().toISOString(),
+      itinerary,
+    };
+    setState((s) => ({
+      ...s,
+      savedNights: [night, ...s.savedNights.filter((n) => n.id !== night.id)],
+    }));
+  }, []);
+
+  const removeSavedNight = useCallback((id: string) => {
+    setState((s) => ({
+      ...s,
+      savedNights: s.savedNights.filter((n) => n.id !== id),
+    }));
+  }, []);
+
+  const markVisited = useCallback((venueId: string) => {
+    setState((s) =>
+      s.visitedVenueIds.includes(venueId)
+        ? s
+        : { ...s, visitedVenueIds: [...s.visitedVenueIds, venueId] }
+    );
   }, []);
 
   const value = useMemo(
     () => ({
       ...state,
+      hasActiveAccess,
       setArea,
       unlockGtaAccess,
+      unlockAccess,
       setViewMode,
       addPoints,
       validateVenue,
@@ -343,11 +413,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       updateQuestProgress,
       markHelpful,
       resetOnboarding,
+      saveNight,
+      removeSavedNight,
+      markVisited,
     }),
     [
       state,
+      hasActiveAccess,
       setArea,
       unlockGtaAccess,
+      unlockAccess,
       setViewMode,
       addPoints,
       validateVenue,
@@ -357,6 +432,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       updateQuestProgress,
       markHelpful,
       resetOnboarding,
+      saveNight,
+      removeSavedNight,
+      markVisited,
     ]
   );
 

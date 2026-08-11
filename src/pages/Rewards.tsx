@@ -23,8 +23,8 @@ export function Rewards() {
       <div className="card card--soft" style={{ padding: 18 }}>
         <h2 className="display h3">Free Happy Hour Access</h2>
         <p style={{ marginTop: 8, fontWeight: 600 }}>
-          Use your points toward free site access — unlock Whole GTA browsing
-          without paying.
+          Use your points toward another day of access — unlock searching
+          without paying again.
         </p>
         <p className="muted" style={{ marginTop: 8, fontSize: '0.88rem', fontWeight: 700 }}>
           {canUnlock ? 'You have enough points (40+).' : `Need ${40 - points} more points (40 required).`}

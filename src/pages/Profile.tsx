@@ -4,8 +4,14 @@ import { useApp } from '../context/AppContext';
 
 export function Profile() {
   const navigate = useNavigate();
-  const { points, contributions, selectedArea, resetOnboarding, hasGtaAccess } =
-    useApp();
+  const {
+    points,
+    contributions,
+    selectedArea,
+    resetOnboarding,
+    hasGtaAccess,
+    savedNights,
+  } = useApp();
 
   return (
     <div className="page stack">
@@ -27,6 +33,47 @@ export function Profile() {
           <button type="button" className="btn btn-secondary" onClick={() => navigate('/earn')}>
             <Sparkles size={16} /> Earn points
           </button>
+        </div>
+      </div>
+
+      <div>
+        <h2 className="display h3" style={{ marginBottom: 8 }}>
+          Saved nights
+        </h2>
+        <div className="card card--soft" style={{ padding: '4px 14px' }}>
+          {savedNights.length === 0 ? (
+            <p className="empty">
+              No saved nights yet.{' '}
+              <button
+                type="button"
+                className="btn btn-sm btn-secondary"
+                style={{ marginTop: 8 }}
+                onClick={() => navigate('/plan')}
+              >
+                Plan my night ✨
+              </button>
+            </p>
+          ) : (
+            savedNights.map((n) => (
+              <div key={n.id} className="saved-night">
+                <div>
+                  <h3>
+                    {n.areaLabel} · {n.stopCount} stops
+                  </h3>
+                  <p>
+                    {n.startLabel}–{n.endLabel} · ${n.estimatedSpend} estimated
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={() => navigate(`/plan?night=${n.id}&start=1`)}
+                >
+                  Start Route
+                </button>
+              </div>
+            ))
+          )}
         </div>
       </div>
 

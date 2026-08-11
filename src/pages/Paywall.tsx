@@ -1,39 +1,83 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import type { GTAArea } from '../types';
 
 export function Paywall() {
   const navigate = useNavigate();
-  const { unlockGtaAccess } = useApp();
+  const [params] = useSearchParams();
+  const { unlockAccess, setArea, selectedArea, hasActiveAccess } = useApp();
   const [paying, setPaying] = useState(false);
   const [success, setSuccess] = useState(false);
+
+  const pendingArea = (params.get('area') as GTAArea | null) || selectedArea;
+
+  const continueTo = useMemo(() => {
+    if (pendingArea && pendingArea !== 'Whole GTA') return '/explore';
+    if (pendingArea === 'Whole GTA') return '/explore';
+    return '/explore';
+  }, [pendingArea]);
 
   const pay = () => {
     setPaying(true);
     window.setTimeout(() => {
-      flushSync(() => unlockGtaAccess());
+      flushSync(() => {
+        unlockAccess(24);
+        if (pendingArea) setArea(pendingArea);
+        else setArea('Whole GTA');
+      });
       setPaying(false);
       setSuccess(true);
-    }, 900);
+    }, 800);
   };
+
+  if (hasActiveAccess && !success) {
+    return (
+      <div className="og-access">
+        <div className="og-access__shell">
+          <p className="og-access__eyebrow">You're in</p>
+          <h1 className="og-access__title">Access is already active.</h1>
+          <p className="og-access__lede">
+            Keep browsing happy hours across the GTA — your day pass is still live.
+          </p>
+          <div className="og-access__actions">
+            <button
+              type="button"
+              className="og-access__primary"
+              onClick={() => {
+                if (!selectedArea) setArea(pendingArea ?? 'Toronto');
+                navigate('/explore');
+              }}
+            >
+              Continue searching
+            </button>
+            <Link to="/" className="og-access__ghost">
+              Back to home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (success) {
     return (
-      <div className="page page--no-nav">
-        <div className="success-burst">
-          <div className="emoji-ring">🎉</div>
-          <h1 className="display h1">You're in!</h1>
-          <p className="muted" style={{ marginTop: 10, fontWeight: 600 }}>
-            Full GTA access unlocked for 7 days. Go find something delicious.
+      <div className="og-access">
+        <div className="og-access__shell og-access__shell--success">
+          <p className="og-access__eyebrow">Welcome in</p>
+          <h1 className="og-access__title">Twenty-four hours, all yours.</h1>
+          <p className="og-access__lede">
+            Search happy hours across the platform until this time tomorrow.
+            No rush — take the evening slowly.
           </p>
-          <div style={{ marginTop: 28 }}>
+          <div className="og-access__actions">
             <button
               type="button"
-              className="btn btn-primary"
-              onClick={() => navigate('/explore')}
+              className="og-access__primary"
+              onClick={() => navigate(continueTo)}
             >
-              Explore the GTA
+              Start searching
             </button>
           </div>
         </div>
@@ -42,50 +86,65 @@ export function Paywall() {
   }
 
   return (
-    <div className="page page--no-nav stack" style={{ gap: 20 }}>
-      <button type="button" className="btn btn-ghost" onClick={() => navigate('/')}>
-        ← Back
-      </button>
+    <div className="og-access">
+      <header className="og-access__nav">
+        <Link to="/">← Outgoing</Link>
+      </header>
 
-      <div className="paywall-hero">
-        <p className="eyebrow" style={{ color: 'var(--sun)' }}>
-          Whole GTA
-        </p>
-        <h1 className="display h1" style={{ marginTop: 8 }}>
-          Happy hour, everywhere in the GTA.
-        </h1>
+      <div className="og-access__layout">
+        <div className="og-access__visual" aria-hidden>
+          <img
+            src="/images/supper-club.png"
+            alt=""
+            width={669}
+            height={944}
+          />
+        </div>
+
+        <div className="og-access__shell">
+          <p className="og-access__eyebrow">Pay per use</p>
+          <h1 className="og-access__title">
+            A gentle unlock for tonight’s search.
+          </h1>
+          <p className="og-access__lede">
+            Looking for happy hour? Pay once to search the platform — then keep
+            full access for the next 24 hours. No subscription. No pressure.
+          </p>
+
+          <div className="og-access__price">
+            <span className="og-access__amount">$3</span>
+            <span className="og-access__term">24-hour access</span>
+          </div>
+
+          <ul className="og-access__perks">
+            <li>Search happy hours across the GTA</li>
+            <li>Browse maps, quests, and venue details</li>
+            <li>Access stays open for a full day</li>
+          </ul>
+
+          <div className="og-access__actions">
+            <button
+              type="button"
+              className="og-access__primary"
+              onClick={pay}
+              disabled={paying}
+            >
+              {paying ? 'Unlocking…' : 'Continue for $3'}
+            </button>
+            <button
+              type="button"
+              className="og-access__ghost"
+              onClick={() => navigate('/')}
+            >
+              Not right now
+            </button>
+          </div>
+
+          <p className="og-access__fine">
+            Simulated payment for this MVP — you won’t be charged.
+          </p>
+        </div>
       </div>
-
-      <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>
-        Get access to happy hours across the entire GTA for one week.
-      </p>
-
-      <div className="price-tag">
-        <span className="big">$5</span>
-        <span>/ 7 days</span>
-      </div>
-
-      <div className="cta-stack">
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={pay}
-          disabled={paying}
-        >
-          {paying ? 'Processing…' : 'Get 1 Week for $5'}
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => navigate('/')}
-        >
-          Choose a specific area
-        </button>
-      </div>
-
-      <p className="muted" style={{ fontSize: '0.85rem', textAlign: 'center' }}>
-        Simulated payment for this MVP — no real charge.
-      </p>
     </div>
   );
 }

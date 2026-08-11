@@ -1,4 +1,4 @@
-import { ArrowLeft, Camera, Pencil, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Calendar, Camera, Pencil, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Stars, ValidationBadge } from '../components/ValidationBadge';
@@ -10,174 +10,278 @@ export function VenueDetail() {
   const { venues, markHelpful } = useApp();
   const venue = venues.find((v) => v.id === id);
   const [showReview, setShowReview] = useState(false);
+  const [showReserve, setShowReserve] = useState(false);
 
   if (!venue) {
     return (
-      <div className="page">
-        <p>Venue not found.</p>
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/explore')}>
-          Back to Explore
-        </button>
+      <div className="og-venue">
+        <div className="og-venue__inner">
+          <p className="og-venue__lede">Venue not found.</p>
+          <button
+            type="button"
+            className="og-access__primary"
+            onClick={() => navigate('/explore')}
+          >
+            Back to Explore
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="page page--flush">
-      <div className="hero-photo">
+    <div className="og-venue">
+      <div className="og-venue__hero">
         <button
           type="button"
-          className="icon-btn hero-photo__back"
+          className="og-venue__back"
           onClick={() => navigate(-1)}
           aria-label="Back"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={18} strokeWidth={1.75} />
         </button>
         <img src={venue.photos[0]} alt={venue.name} />
       </div>
 
-      <div className="venue-detail-body">
-        <div className="venue-detail-body__main stack" style={{ gap: 16 }}>
-          <div>
-            <div className="row-between" style={{ alignItems: 'flex-start' }}>
-              <div>
-                <span className="badge badge-cat">{venue.category}</span>
-                <h1 className="display h1" style={{ marginTop: 8 }}>
-                  {venue.name}
-                </h1>
+      <div className="og-venue__inner">
+        <div className="og-venue__grid">
+          <div className="og-venue__main">
+            <div className="og-venue__intro">
+              <div className="og-venue__meta-row">
+                <span className="og-venue__cat">{venue.category}</span>
+                <ValidationBadge status={venue.status} />
               </div>
-              <ValidationBadge status={venue.status} />
+              <h1 className="og-venue__title">{venue.name}</h1>
+              <p className="og-venue__address">{venue.address}</p>
+              <p className="og-venue__rating">
+                <Stars rating={venue.rating} /> {venue.rating} · {venue.reviewCount}{' '}
+                reviews
+              </p>
             </div>
-            <p className="muted" style={{ marginTop: 6, fontWeight: 600 }}>
-              {venue.address}
-            </p>
-            <p style={{ marginTop: 6, fontWeight: 700 }}>
-              <Stars rating={venue.rating} /> {venue.rating} · {venue.reviewCount} reviews
-            </p>
+
+            <section className="og-venue__block">
+              <h2>Happy hour schedule</h2>
+              <p>
+                {venue.happyHourDays} · {venue.happyHourStart} – {venue.happyHourEnd}
+              </p>
+            </section>
+
+            <section className="og-venue__block">
+              <h2>Drink deals</h2>
+              <ul>
+                {venue.drinkDeals.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="og-venue__block">
+              <h2>Food deals</h2>
+              <ul>
+                {venue.foodDeals.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="og-venue__photos">
+              <h2>Photos</h2>
+              <div className="og-venue__photo-strip">
+                {venue.photos.map((p) => (
+                  <img key={p} src={p} alt="" />
+                ))}
+              </div>
+            </section>
+
+            <section className="og-venue__reviews">
+              <div className="og-venue__reviews-head">
+                <h2>Reviews</h2>
+                <button
+                  type="button"
+                  className="og-venue__text-btn"
+                  onClick={() => setShowReview(true)}
+                >
+                  Write review
+                </button>
+              </div>
+              <div className="og-venue__review-list">
+                {venue.reviews.map((r) => (
+                  <article key={r.id} className="og-venue__review">
+                    <div className="og-venue__review-top">
+                      <div>
+                        <strong>{r.author}</strong>
+                        <div>
+                          <Stars rating={r.rating} />
+                        </div>
+                      </div>
+                      <span>{r.date}</span>
+                    </div>
+                    <p>{r.text}</p>
+                    {r.photos?.length ? (
+                      <div className="og-venue__photo-strip">
+                        {r.photos.map((p) => (
+                          <img key={p} src={p} alt="" />
+                        ))}
+                      </div>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="og-venue__text-btn"
+                      onClick={() => markHelpful(venue.id, r.id)}
+                    >
+                      Helpful · {r.helpful}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
           </div>
 
-          <div className="deal-block">
-            <h4>Happy hour schedule</h4>
-            <p style={{ fontWeight: 700 }}>
-              {venue.happyHourDays} · {venue.happyHourStart} – {venue.happyHourEnd}
-            </p>
-          </div>
-
-          <div className="deal-block">
-            <h4>Drink deals</h4>
-            <ul>
-              {venue.drinkDeals.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="deal-block">
-            <h4>Food deals</h4>
-            <ul>
-              {venue.foodDeals.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="display h3" style={{ marginBottom: 10 }}>
-              Photos
-            </h3>
-            <div className="photo-strip">
-              {venue.photos.map((p) => (
-                <img key={p} src={p} alt="" />
-              ))}
+          <aside className="og-venue__side">
+            <div className="og-venue__verify">
+              <strong>
+                <ShieldCheck size={18} strokeWidth={1.75} /> Community verified
+              </strong>
+              <p>{venue.validationCount} people validated this</p>
+              <span>Last validated {venue.lastValidated}</span>
             </div>
-          </div>
 
-          <div>
-            <div className="row-between" style={{ marginBottom: 10 }}>
-              <h3 className="display h3">Reviews</h3>
+            <div className="og-venue__actions">
               <button
                 type="button"
-                className="btn btn-sm btn-sun"
-                onClick={() => setShowReview(true)}
+                className="og-access__primary og-venue__reserve"
+                onClick={() => setShowReserve(true)}
               >
-                Write review
+                <Calendar size={18} strokeWidth={1.75} />
+                Reserve a table
+              </button>
+              <button
+                type="button"
+                className="og-venue__secondary"
+                onClick={() => navigate(`/venue/${venue.id}/validate`)}
+              >
+                Validate Happy Hour
+              </button>
+              <button
+                type="button"
+                className="og-venue__ghost"
+                onClick={() => navigate(`/venue/${venue.id}/edit`)}
+              >
+                <Pencil size={15} strokeWidth={1.75} />
+                Add / Edit Happy Hour
               </button>
             </div>
-            <div className="stack">
-              {venue.reviews.map((r) => (
-                <div key={r.id} className="card card--soft review-card">
-                  <div className="review-card__top">
-                    <div>
-                      <strong>{r.author}</strong>
-                      <div>
-                        <Stars rating={r.rating} />
-                      </div>
-                    </div>
-                    <span className="muted" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                      {r.date}
-                    </span>
-                  </div>
-                  <p style={{ fontWeight: 600 }}>{r.text}</p>
-                  {r.photos?.length ? (
-                    <div className="photo-strip">
-                      {r.photos.map((p) => (
-                        <img key={p} src={p} alt="" />
-                      ))}
-                    </div>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-ghost"
-                    style={{ width: 'fit-content', paddingLeft: 0 }}
-                    onClick={() => markHelpful(venue.id, r.id)}
-                  >
-                    Helpful · {r.helpful}
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+          </aside>
         </div>
-
-        <aside className="venue-detail-body__side">
-          <div className="card card--soft" style={{ padding: 14, background: 'var(--grass-soft)' }}>
-            <div className="row-between">
-              <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <ShieldCheck size={18} /> Community verified
-              </strong>
-            </div>
-            <p style={{ marginTop: 6, fontWeight: 700 }}>
-              {venue.validationCount} people validated this
-            </p>
-            <p className="muted" style={{ fontSize: '0.88rem', fontWeight: 600 }}>
-              Last validated {venue.lastValidated}
-            </p>
-          </div>
-          <div className="cta-stack">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => navigate(`/venue/${venue.id}/validate`)}
-            >
-              Validate Happy Hour
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => navigate(`/venue/${venue.id}/edit`)}
-            >
-              <Pencil size={16} /> Add/Edit Happy Hour
-            </button>
-          </div>
-        </aside>
       </div>
 
       {showReview && (
-        <ReviewSheet
-          venueId={venue.id}
-          onClose={() => setShowReview(false)}
+        <ReviewSheet venueId={venue.id} onClose={() => setShowReview(false)} />
+      )}
+      {showReserve && (
+        <ReserveSheet
+          venueName={venue.name}
+          onClose={() => setShowReserve(false)}
         />
       )}
+    </div>
+  );
+}
+
+function ReserveSheet({
+  venueName,
+  onClose,
+}: {
+  venueName: string;
+  onClose: () => void;
+}) {
+  const [party, setParty] = useState('2');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('6:00 PM');
+  const [done, setDone] = useState(false);
+
+  if (done) {
+    return (
+      <div className="sheet-overlay" onClick={onClose}>
+        <div className="sheet og-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="sheet-handle" />
+          <p className="og-access__eyebrow">Reserved</p>
+          <h2 className="og-access__title" style={{ fontSize: '2.4rem' }}>
+            You’re on the list.
+          </h2>
+          <p className="og-access__lede">
+            Simulated reservation at {venueName}
+            {date ? ` for ${date}` : ''}
+            {time ? ` · ${time}` : ''} · party of {party}.
+          </p>
+          <button type="button" className="og-access__primary" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="sheet-overlay" onClick={onClose}>
+      <div className="sheet og-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle" />
+        <p className="og-access__eyebrow">Reservation</p>
+        <h2 className="og-access__title" style={{ fontSize: '2.4rem' }}>
+          Reserve at {venueName}
+        </h2>
+        <p className="og-access__lede">
+          Hold a table for happy hour. This is a simulated booking for the MVP.
+        </p>
+        <div className="og-venue__form">
+          <label>
+            Party size
+            <select value={party} onChange={(e) => setParty(e.target.value)}>
+              {['1', '2', '3', '4', '5', '6', '7', '8'].map((n) => (
+                <option key={n} value={n}>
+                  {n} {n === '1' ? 'guest' : 'guests'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Date
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </label>
+          <label>
+            Time
+            <select value={time} onChange={(e) => setTime(e.target.value)}>
+              {[
+                '4:00 PM',
+                '4:30 PM',
+                '5:00 PM',
+                '5:30 PM',
+                '6:00 PM',
+                '6:30 PM',
+                '7:00 PM',
+              ].map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="og-access__primary"
+            onClick={() => setDone(true)}
+          >
+            Confirm reservation
+          </button>
+          <button type="button" className="og-access__ghost" onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -209,13 +313,16 @@ function ReviewSheet({
 
   return (
     <div className="sheet-overlay" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet og-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-handle" />
-        <h2 className="display h2">Write a review</h2>
-        <div className="form-stack" style={{ marginTop: 16 }}>
+        <p className="og-access__eyebrow">Review</p>
+        <h2 className="og-access__title" style={{ fontSize: '2.4rem' }}>
+          Write a review
+        </h2>
+        <div className="og-venue__form">
           <div>
-            <label style={{ fontWeight: 700 }}>Rating</label>
-            <div className="star-picker" style={{ marginTop: 6 }}>
+            <span className="og-venue__label">Rating</span>
+            <div className="star-picker" style={{ marginTop: 8 }}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
@@ -228,15 +335,14 @@ function ReviewSheet({
               ))}
             </div>
           </div>
-          <div className="field">
-            <label htmlFor="review-text">Your review</label>
+          <label>
+            Your review
             <textarea
-              id="review-text"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="How was the happy hour?"
             />
-          </div>
+          </label>
           <button
             type="button"
             className={`upload-fake${withPhoto ? ' filled' : ''}`}
@@ -252,7 +358,7 @@ function ReviewSheet({
           >
             {withVideo ? 'Video attached' : 'Add optional video'}
           </button>
-          <button type="button" className="btn btn-primary" onClick={submit}>
+          <button type="button" className="og-access__primary" onClick={submit}>
             Submit review
           </button>
         </div>

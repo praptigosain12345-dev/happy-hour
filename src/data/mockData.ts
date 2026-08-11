@@ -1,4 +1,5 @@
 import type { GTAArea, Quest, Venue } from '../types';
+import { QUEEN_WEST_VENUES } from '../planner/queenWest';
 
 export const GTA_AREAS: GTAArea[] = [
   'Toronto',
@@ -669,6 +670,16 @@ export const INITIAL_VENUES: Venue[] = [
     lastValidated: '1 day ago',
     status: 'recent',
   },
+  // Queen West planner pool (deduped by id against any overlaps)
+  ...QUEEN_WEST_VENUES.filter(
+    (qw) =>
+      ![
+        'The Drake Hotel',
+        'Bar Raval',
+        'Queen Slice Co.',
+        'Pizzaiolo Triangle',
+      ].includes(qw.name)
+  ),
 ];
 
 export const INITIAL_QUESTS: Quest[] = [
